@@ -1,0 +1,144 @@
+/* All sizes are written in "design units": the same pixels as your 1672-wide design.
+   --u turns one design pixel into the right size for the current screen. */
+
+:root {
+  --black: #000;
+  --white: #fff;
+  --red: #fb1827;
+  --font: Futura, "Futura PT", "Jost", "Century Gothic", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--black);
+  color: var(--white);
+  overscroll-behavior-x: none;   /* stops a trackpad swipe from going "back" a page */
+}
+
+body { font-family: var(--font); font-weight: 500; -webkit-font-smoothing: antialiased; }
+
+/* the page is just the hero, centred in the window */
+main { min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; }
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  touch-action: pan-y;            /* up/down scrolls the page, sideways changes artist */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hero:focus { outline: none; }   /* arrow keys work anywhere on the page, so no ring on the whole hero */
+
+.art { display: block; width: 100%; height: auto; }
+.art text { font-family: var(--font); font-weight: 500; }
+.art .title text { fill: var(--red); }
+.art .knock { display: none; }   /* black knockout over white shapes is switched off: title stays fully red */
+.art .song { font-style: italic; letter-spacing: -0.025em; }
+.art .blurb { letter-spacing: -0.02em; opacity: .8; }
+.art .count { letter-spacing: 0.08em; opacity: .55; }
+
+.hero > :not(.art):not(.sr-only) { --u: calc(100cqw / var(--vw, 1672)); position: absolute; }
+
+.logo-link {
+  left: calc(var(--u) * var(--logo-x, 16)); top: calc(var(--u) * var(--logo-y, 29));
+  width: calc(var(--u) * 74); height: calc(var(--u) * 66);
+}
+
+.play {
+  left: calc(var(--u) * var(--play-x, 172));
+  top: calc(var(--u) * var(--play-y, 688));
+  display: flex; align-items: center; gap: calc(var(--u) * var(--play-gap, 12));
+  font-size: calc(var(--u) * var(--play-size, 17));
+  letter-spacing: -0.04em; line-height: 1;
+  height: calc(var(--u) * var(--play-h, 24));
+  white-space: nowrap;
+  transition: color .2s;
+}
+.play svg { width: calc(var(--u) * var(--play-h, 24)); height: calc(var(--u) * var(--play-h, 24)); }
+.play span { padding-top: 0.08em; }
+.play:hover, .play:focus-visible { color: var(--red); }
+.play.loading svg { animation: pulse 0.9s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.3; } }
+
+.note {
+  left: calc(var(--u) * var(--play-x, 172));
+  top: calc(var(--u) * (var(--play-y, 688) + var(--play-h, 24) + 18));
+  font-size: max(11px, calc(var(--u) * 15));
+  color: #aaa; opacity: 0; transition: opacity .3s; pointer-events: none;
+  max-width: 80cqw;
+}
+.note.show { opacity: 1; }
+
+.credit-unused {
+  left: calc(var(--u) * var(--credit-x, 90)); bottom: calc(var(--u) * var(--credit-bottom, 16));
+  font-size: max(8px, calc(var(--u) * 12)); letter-spacing: 0.06em; color: #8c8c8c;
+  pointer-events: none;
+}
+
+.pager {
+  left: calc(var(--u) * var(--dots-x, 172));
+  top: calc(var(--u) * var(--dots-y, 792));
+  display: flex; gap: calc(var(--u) * 7);
+}
+.pager button {
+  width: calc(var(--u) * var(--dot-w, 35));
+  height: calc(var(--u) * 19);
+  position: relative;
+}
+.pager button::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: max(2px, calc(var(--u) * 5)); transform: translateY(-50%);
+  border-radius: 2px; background: var(--white);
+  opacity: .2; transition: opacity .35s;
+}
+.pager button.next::after { opacity: .65; }
+.pager button[aria-current="true"]::after { opacity: 1; }
+.pager button:hover::after { opacity: 1; }
+.pager button:focus-visible { outline: 1px solid var(--red); }
+
+/* play progress */
+.prog {
+  left: calc(var(--u) * var(--play-x, 172));
+  top: calc(var(--u) * (var(--play-y, 688) + var(--play-h, 24) + 8));
+  width: calc(var(--u) * 150); height: max(2px, calc(var(--u) * 3));
+  background: rgba(255,255,255,.2); opacity: 0; transition: opacity .3s; pointer-events: none;
+}
+.prog.show { opacity: 1; }
+.prog i { display: block; height: 100%; width: 0; background: var(--red); }
+
+/* ---------- grabbable shapes ---------- */
+#shapes > *, #sTriB { cursor: grab; touch-action: none; }
+.hero.grabbing, .hero.grabbing * { cursor: grabbing !important; }
+/* words and photos let clicks fall through to the shapes underneath */
+#photo, #title, #words, #count, #logo, #titleKnock { pointer-events: none; }
+
+/* ---------- top-right menu ---------- */
+.nav {
+  right: calc(var(--u) * var(--nav-right, 52)); top: calc(var(--u) * var(--nav-y, 50));
+  display: flex; gap: calc(var(--u) * var(--nav-gap, 40));
+  font-size: max(10px, calc(var(--u) * var(--nav-size, 16)));
+  letter-spacing: 0.14em; line-height: 1;
+  z-index: 3;
+  mix-blend-mode: difference;   /* text flips to black if a shape ever drifts or is dragged under it */
+}
+.nav a { color: var(--white); text-decoration: none; position: relative; padding: .5em 0; transition: color .2s; }
+.nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform .25s;
+}
+.nav a:hover, .nav a:focus-visible { color: var(--red); outline: none; }
+.nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); }
+
+/* ---------- loading screen: only the shapes, until everything is ready ---------- */
+.nav, .play, .pager { opacity: var(--reveal, 0); }
+body:not(.ready) .nav, body:not(.ready) .play, body:not(.ready) .pager, body:not(.ready) .logo-link { pointer-events: none; }
